@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIGC选题猎手</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🎯</span>
+        <div>
+          <div class="brand-name">AIGC选题猎手</div>
+          <div class="brand-sub">没选题时，来这儿找灵感</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="generate">💡 生成</button>
+      <button class="tab" data-tab="analyze">📄 分析</button>
+      <button class="tab" data-tab="search">🔍 搜索</button>
+      <button class="tab" data-tab="library">📚 选题库</button>
+    </nav>
+
+    <main>
+      <!-- 选题生成 -->
+      <section class="panel active" id="tab-generate">
+        <label class="field-label">想要什么方向的选题？（可留空，让 AI 覆盖当下热门）</label>
+        <textarea id="gen-brief" rows="2" placeholder="例如：六一儿童节 AI 绘画共创 / 快看漫画 AIGC 二创 / 暑期数字人挑战赛"></textarea>
+
+        <div class="row">
+          <div class="mode-group" id="gen-mode">
+            <button class="chip active" data-mode="fresh">全新发散</button>
+            <button class="chip" data-mode="continue" title="需先在「风格分析」上传PDF">延续我的风格</button>
+            <button class="chip" data-mode="blindspot" title="需先在「风格分析」上传PDF">补我的盲区</button>
+          </div>
+          <select id="gen-count" class="mini-select" title="生成数量">
+            <option value="4">4 个</option>
+            <option value="6" selected>6 个</option>
+            <option value="8">8 个</option>
+          </select>
+        </div>
+        <div class="hint" id="gen-portrait-hint" hidden></div>
+
+        <button class="btn primary" id="gen-run">✨ 生成选题</button>
+        <div class="results" id="gen-results"></div>
+      </section>
+
+      <!-- 风格分析 -->
+      <section class="panel" id="tab-analyze">
+        <p class="explain">上传你过去的活动策划 / 选题资料（PDF），AI 帮你画出选题风格与盲区。结果会被记住，供「选题生成」对标使用。</p>
+        <label class="filepick" id="pdf-pick">
+          <input type="file" id="pdf-input" accept="application/pdf" hidden />
+          <span id="pdf-pick-text">📎 点击选择 PDF 文件</span>
+        </label>
+        <button class="btn primary" id="pdf-run" disabled>🔍 解析并分析</button>
+        <div class="hint" id="pdf-status"></div>
+        <div class="results" id="pdf-results"></div>
+      </section>
+
+      <!-- 平台搜索 -->
+      <section class="panel" id="tab-search">
+        <p class="explain">输入关键词，一键跳到各平台搜索结果页，看大家在做什么 AIGC 玩法。（不抓取数据，只帮你打开搜索）</p>
+        <div class="row">
+          <input type="text" id="search-kw" placeholder="输入关键词，如：AI绘画 二创" />
+          <button class="btn ghost small" id="search-expand" title="让 AI 帮你扩展更多搜索词">AI扩词</button>
+        </div>
+        <div class="expand-box" id="search-expand-box" hidden></div>
+        <div class="platforms" id="platform-list"></div>
+        <button class="btn primary" id="search-all">🚀 在勾选平台批量打开</button>
+
+        <hr class="divider" />
+        <label class="field-label">📊 趋势洞察报告</label>
+        <p class="explain">选填：把你刚在各平台搜到的标题/玩法粘进来，AI 会基于"真实近况"分析；留空则用 AI 既有认知（会标注非实时）。</p>
+        <textarea id="trend-findings" rows="3" placeholder="（选填）粘贴你看到的热门内容片段、标题、玩法……"></textarea>
+        <button class="btn ghost small" id="trend-run" style="margin-top:10px;width:100%">生成趋势洞察报告</button>
+        <div class="hint" id="trend-status"></div>
+        <div class="results" id="trend-results"></div>
+      </section>
+
+      <!-- 选题库 -->
+      <section class="panel" id="tab-library">
+        <p class="explain">收藏的好选题都在这里。可<b>导出成文件</b>发同事，或<b>导入</b>同事的库自动合并去重——就是「跨人共享」。</p>
+        <input type="text" id="lib-nick" placeholder="我的昵称（合并后标记这条是谁加的）" />
+        <div class="row" style="margin-top:10px">
+          <select id="lib-filter" class="mini-select">
+            <option value="all">全部状态</option>
+            <option value="todo">待评估</option>
+            <option value="adopted">已采用</option>
+            <option value="used">已用</option>
+            <option value="dropped">废弃</option>
+          </select>
+          <button class="btn ghost small" id="lib-export">⬇ 导出</button>
+          <label class="btn ghost small" for="lib-import">⬆ 导入</label>
+          <input type="file" id="lib-import" accept="application/json,.json" hidden />
+        </div>
+        <div class="hint" id="lib-status"></div>
+        <div class="results" id="lib-list"></div>
+      </section>
+    </main>
+
+    <!-- 设置 -->
+    <details class="settings" id="settings">
+      <summary>⚙️ 设置（首次使用必填 DeepSeek Key）</summary>
+      <div class="settings-body">
+        <label class="field-label">API Key</label>
+        <input type="password" id="ds-key" placeholder="sk-..." />
+        <label class="field-label">模型（可自定义；内部网关填其模型 id）</label>
+        <input type="text" id="ds-model" list="ds-model-list" placeholder="deepseek-chat" />
+        <datalist id="ds-model-list">
+          <option value="deepseek-chat">deepseek-chat（推荐，便宜快）</option>
+          <option value="deepseek-reasoner">deepseek-reasoner（更会推理，稍贵）</option>
+        </datalist>
+
+        <details class="advanced" id="adv-endpoint">
+          <summary>🏢 高级：接口地址（公司内网/内部网关用）</summary>
+          <label class="field-label">API 接口地址</label>
+          <input type="text" id="ds-endpoint" placeholder="https://api.deepseek.com/chat/completions" />
+          <p class="tiny">默认连公网 DeepSeek。公司内网若连不上，改成 IT 提供的<b>公司代理</b>或<b>内部 OpenAI 兼容网关</b>地址（需 /chat/completions 兼容格式）。改非默认地址时浏览器会弹一次授权，点允许即可。</p>
+        </details>
+
+        <div class="row">
+          <button class="btn ghost small" id="ds-save">保存</button>
+          <button class="btn ghost small" id="ds-test">测试连接</button>
+        </div>
+        <div class="hint" id="ds-status"></div>
+        <p class="tiny">Key 只存在你本机浏览器里，只发往你上面填的接口地址，不上传任何第三方。<br />还没有 Key？到 <b>platform.deepseek.com</b> 注册并充值后创建。</p>
+      </div>
+    </details>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script type="module" src="src/sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "AIGC选题猎手",
+  "version": "1.0.0",
+  "description": "帮 AIGC 活动策划者解决「没选题」：上传历史选题PDF做风格分析、用DeepSeek生成可直接用的活动选题、一键跳转各平台搜当下趋势。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开 AIGC选题猎手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": ["https://api.deepseek.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/pdf.worker.mjs", "vendor/pdf.mjs"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
